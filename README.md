@@ -9,14 +9,14 @@ Build a dbt project analyzing global airport data on Snowflake.
 1. Copy this repository by clicking the "Use Template" button
 2. Explore the dataset: [DATASETS.md](DATASETS.md)
 4. Get your repo running by going through one of these options:
-   - **Use as a Codespace**: Click "Code" > "Codespaces" > "Create codespace on main"
-   - **Clone locally**: Clone your fork, then run:
-     ```bash
-     uv sync
-     source .venv/bin/activate # (or equivalent on your platform, see the README of the course)
-     ```
+- **Use as a Codespace**: Click "Code" > "Codespaces" > "Create codespace on main"
+- **Clone locally**: Clone your fork, then run:
+  ```bash
+  uv sync
+  source .venv/bin/activate # (or equivalent on your platform, see the README of the course)
+  ```
 
-   On Windows PowerShell, run `uv sync` from the repository root and activate with `.\.venv\Scripts\Activate.ps1`. You can also prefix the commands below with `uv run` to use the project environment without activating it.
+On Windows PowerShell, run `uv sync` from the repository root and activate with `.\.venv\Scripts\Activate.ps1`. You can also prefix the commands below with `uv run` to use the project environment without activating it.
 
 ---
 
@@ -35,37 +35,37 @@ Now edit `airstats/profiles.yml` and change the profile name to `airstats` and d
 **Before (airbnb configuration):**
 ```yaml
 airbnb:
-  outputs:
-    dev:
-      type: snowflake
-      account: "..."
-      user: dbt
-      role: TRANSFORM
-      private_key: "..."
-      private_key_passphrase: q
-      database: AIRBNB
-      schema: DEV
-      threads: 1
-      warehouse: COMPUTE_WH
-  target: dev
+outputs:
+ dev:
+   type: snowflake
+   account: "..."
+   user: dbt
+   role: TRANSFORM
+   private_key: "..."
+   private_key_passphrase: q
+   database: AIRBNB
+   schema: DEV
+   threads: 1
+   warehouse: COMPUTE_WH
+target: dev
 ```
 
 **After (airstats configuration):**
 ```yaml
 airstats:  # <-- CHANGED
-  outputs:
-    dev:
-      type: snowflake
-      account:  "..."
-      user: dbt
-      role: TRANSFORM
-      private_key: "..."
-      private_key_passphrase: q
-      database: AIRSTATS # <-- CHANGED
-      schema: DEV
-      threads: 1
-      warehouse: COMPUTE_WH
-  target: dev
+outputs:
+ dev:
+   type: snowflake
+   account:  "..."
+   user: dbt
+   role: TRANSFORM
+   private_key: "..."
+   private_key_passphrase: q
+   database: AIRSTATS # <-- CHANGED
+   schema: DEV
+   threads: 1
+   warehouse: COMPUTE_WH
+target: dev
 ```
 
 ### Step 3: Verify the Connection
@@ -92,9 +92,9 @@ Also remove the example model configuration from `dbt_project.yml`. Delete these
 
 ```yaml
 models:
-  airstats:
-    example:
-      +materialized: view
+airstats:
+ example:
+   +materialized: view
 ```
 
 _If you receive deprecation warnings when you execute dbt once you removed the example configuration, ignore these; it's a reported bug in dbt._
@@ -257,33 +257,33 @@ Build the silver models before inserting the sample comment so this exercise ver
 
 ```sql
 INSERT INTO AIRSTATS.RAW.AIRPORT_COMMENTS (
-    id, thread_ref, airport_ref, airport_ident, date,
-    member_nickname, subject, body, loaded_at
+ id, thread_ref, airport_ref, airport_ident, date,
+ member_nickname, subject, body, loaded_at
 )
 WITH next_comment AS (
-    SELECT COALESCE(MAX(id), 0) + 1 AS comment_id
-    FROM AIRSTATS.RAW.AIRPORT_COMMENTS
+ SELECT COALESCE(MAX(id), 0) + 1 AS comment_id
+ FROM AIRSTATS.RAW.AIRPORT_COMMENTS
 )
 SELECT
-    next_comment.comment_id,
-    next_comment.comment_id,
-    airports.id,
-    airports.ident,
-    CURRENT_TIMESTAMP()::TIMESTAMP_NTZ,
-    'airstats_capstone',
-    'AirStats incremental load exercise',
-    'Sample comment for the AirStats incremental load exercise.',
-    CURRENT_TIMESTAMP()::TIMESTAMP_NTZ
+ next_comment.comment_id,
+ next_comment.comment_id,
+ airports.id,
+ airports.ident,
+ CURRENT_TIMESTAMP()::TIMESTAMP_NTZ,
+ 'airstats_capstone',
+ 'AirStats incremental load exercise',
+ 'Sample comment for the AirStats incremental load exercise.',
+ CURRENT_TIMESTAMP()::TIMESTAMP_NTZ
 FROM AIRSTATS.RAW.AIRPORTS AS airports
 CROSS JOIN next_comment
 WHERE airports.ident = 'KLAX'
-    AND NOT EXISTS (
-        SELECT 1
-        FROM AIRSTATS.RAW.AIRPORT_COMMENTS
-        WHERE airport_ident = 'KLAX'
-            AND member_nickname = 'airstats_capstone'
-            AND subject = 'AirStats incremental load exercise'
-    );
+ AND NOT EXISTS (
+     SELECT 1
+     FROM AIRSTATS.RAW.AIRPORT_COMMENTS
+     WHERE airport_ident = 'KLAX'
+         AND member_nickname = 'airstats_capstone'
+         AND subject = 'AirStats incremental load exercise'
+ );
 ```
 
 Rebuild only the incremental model.
@@ -296,11 +296,11 @@ Check the result in Snowsight.
 
 ```sql
 SELECT comment_id, airport_ident, comment_timestamp, member_nickname,
-       comment_subject, comment_body, loaded_at
+    comment_subject, comment_body, loaded_at
 FROM AIRSTATS.DEV.SILVER_AIRPORT_COMMENTS
 WHERE airport_ident = 'KLAX'
-    AND member_nickname = 'airstats_capstone'
-    AND comment_subject = 'AirStats incremental load exercise';
+ AND member_nickname = 'airstats_capstone'
+ AND comment_subject = 'AirStats incremental load exercise';
 ```
 
 Snowflake result pending.
@@ -326,7 +326,7 @@ The airport `Los Angeles County Sheriff's Department Heliport` (airport_ident: `
 UPDATE AIRSTATS.RAW.AIRPORTS
 SET type = 'closed'
 WHERE ident = '01CN'
-    AND type = 'heliport';
+ AND type = 'heliport';
 ```
 
 ```sh
@@ -370,5 +370,6 @@ dbt test --profiles-dir .
 * Add descriptions to the silver tables and their columns
 * Use a '{{ doc("...") }}'-based documentation at least once
 * Create an overview.md where you discuss in a few sentences how the silver tables interconnect
-#   d b t - a i r s t a t s - s o l u t i o n s  
+#   d b t - a i r s t a t s - s o l u t i o n s 
+ 
  
